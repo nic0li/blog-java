@@ -1,9 +1,8 @@
 package dev.blog.service;
 
+import dev.blog.exception.NotFoundException;
 import dev.blog.service.interfaces.EntityService;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 public abstract class EntityServiceImpl<Entity> implements EntityService<Entity> {
 
@@ -20,8 +19,7 @@ public abstract class EntityServiceImpl<Entity> implements EntityService<Entity>
     @Override
     public Entity findEntityById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
+                .orElseThrow(() -> new NotFoundException(
                         entityClass.getSimpleName() + " not found"));
     }
 

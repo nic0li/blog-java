@@ -4,6 +4,7 @@ import dev.blog.dto.comment.CommentResponse;
 import dev.blog.dto.post.*;
 import dev.blog.entity.Comment;
 import dev.blog.entity.Post;
+import dev.blog.exception.BadRequestException;
 import dev.blog.factory.*;
 import dev.blog.repository.PostRepository;
 import dev.blog.service.interfaces.AuthorizationService;
@@ -13,8 +14,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,12 +69,11 @@ class PostServiceTest {
         PostRequest request = PostFactory.request(null, "Content", 1L);
 
         // When / Then
-        ResponseStatusException exception = assertThrows(
-                ResponseStatusException.class,
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
                 () -> service.create(request));
 
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
-        assertEquals("All fields are required", exception.getReason());
+        assertEquals("All fields are required", exception.getMessage());
 
         verifyNoInteractions(repository);
         verifyNoInteractions(categoryService);
@@ -88,12 +86,11 @@ class PostServiceTest {
         PostRequest request = PostFactory.request("I like drama", null, 1L);
 
         // When / Then
-        ResponseStatusException exception = assertThrows(
-                ResponseStatusException.class,
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
                 () -> service.create(request));
 
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
-        assertEquals("All fields are required", exception.getReason());
+        assertEquals("All fields are required", exception.getMessage());
 
         verifyNoInteractions(repository);
         verifyNoInteractions(categoryService);
@@ -106,12 +103,11 @@ class PostServiceTest {
         PostRequest request = PostFactory.request("I like drama", "Content", null);
 
         // When / Then
-        ResponseStatusException exception = assertThrows(
-                ResponseStatusException.class,
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
                 () -> service.create(request));
 
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
-        assertEquals("All fields are required", exception.getReason());
+        assertEquals("All fields are required", exception.getMessage());
 
         verifyNoInteractions(repository);
         verifyNoInteractions(categoryService);

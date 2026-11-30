@@ -3,6 +3,8 @@ package dev.blog.service;
 import dev.blog.enums.UserRole;
 import dev.blog.dto.user.*;
 import dev.blog.entity.User;
+import dev.blog.exception.BadRequestException;
+import dev.blog.exception.NotFoundException;
 import dev.blog.factory.UserFactory;
 import dev.blog.repository.UserRepository;
 import dev.blog.service.interfaces.AuthorizationService;
@@ -12,7 +14,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -70,7 +71,7 @@ class UserServiceTest {
                 .thenReturn(Optional.of(user));
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(BadRequestException.class,
                 () -> service.create(request));
 
         verify(repository).findByEmail("maria@email.com");
@@ -103,7 +104,7 @@ class UserServiceTest {
                 .thenReturn(Optional.empty());
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(NotFoundException.class,
                 () -> service.findById(1L));
 
         verify(repository).findById(1L);
@@ -214,7 +215,7 @@ class UserServiceTest {
                 .thenReturn(Optional.of(admin));
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(BadRequestException.class,
                 () -> service.toggleUserRole(admin.getId()));
 
         verify(authorizationService).validateAdmin();
@@ -235,7 +236,7 @@ class UserServiceTest {
                 .thenReturn(Optional.empty());
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(NotFoundException.class,
                 () -> service.toggleUserRole(999L));
         verify(authorizationService).validateAdmin();
         verify(authorizationService).getAuthenticatedUser();
@@ -267,7 +268,7 @@ class UserServiceTest {
                 .thenReturn(Optional.empty());
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(NotFoundException.class,
                 () -> service.deleteUser(1L));
 
         verify(repository).findById(1L);
@@ -470,7 +471,7 @@ class UserServiceTest {
                 .thenReturn(Optional.of(admin));
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(BadRequestException.class,
                 () -> service.updateAuthenticated(request));
 
         verify(authorizationService).getAuthenticatedUser();
@@ -523,7 +524,7 @@ class UserServiceTest {
                 .thenReturn(false);
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(BadRequestException.class,
                 () -> service.updateAuthenticatedPassword(request));
 
         verify(authorizationService).getAuthenticatedUser();

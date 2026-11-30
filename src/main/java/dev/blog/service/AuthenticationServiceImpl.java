@@ -2,17 +2,16 @@ package dev.blog.service;
 
 import dev.blog.dto.authentication.*;
 import dev.blog.entity.User;
+import dev.blog.exception.UnauthorizedException;
 import dev.blog.mapper.UserMapper;
 import dev.blog.repository.UserRepository;
 import dev.blog.security.*;
 import dev.blog.service.interfaces.AuthenticationService;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AuthenticationServiceImpl implements AuthenticationService {
@@ -65,9 +64,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         return (UserDetailsImpl) authentication.getPrincipal();
     }
 
-    private ResponseStatusException unauthenticatedException() {
-        return new ResponseStatusException(
-                HttpStatus.UNAUTHORIZED,
+    private UnauthorizedException unauthenticatedException() {
+        return new UnauthorizedException(
                 "User not authenticated");
     }
 

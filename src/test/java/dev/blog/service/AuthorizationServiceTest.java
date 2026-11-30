@@ -1,6 +1,7 @@
 package dev.blog.service;
 
 import dev.blog.entity.User;
+import dev.blog.exception.ForbiddenException;
 import dev.blog.factory.UserFactory;
 import dev.blog.service.interfaces.AuthenticationService;
 import org.junit.jupiter.api.Test;
@@ -8,7 +9,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.server.ResponseStatusException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -133,7 +133,7 @@ class AuthorizationServiceTest {
                 .thenReturn(user);
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(ForbiddenException.class,
                 () -> service.validateOwner(admin));
 
         verify(authenticationService).getAuthenticatedUser();
@@ -163,7 +163,7 @@ class AuthorizationServiceTest {
                 .thenReturn(user);
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(ForbiddenException.class,
                 () -> service.validateAdmin());
 
         verify(authenticationService).getAuthenticatedUser();
@@ -210,7 +210,7 @@ class AuthorizationServiceTest {
                 .thenReturn(user);
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(ForbiddenException.class,
                 () -> service.validateOwnerOrAdmin(admin));
 
         verify(authenticationService).getAuthenticatedUser();

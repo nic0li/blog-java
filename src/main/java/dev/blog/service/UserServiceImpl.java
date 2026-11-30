@@ -3,15 +3,14 @@ package dev.blog.service;
 import dev.blog.enums.UserRole;
 import dev.blog.dto.user.*;
 import dev.blog.entity.User;
+import dev.blog.exception.BadRequestException;
 import dev.blog.mapper.UserMapper;
 import dev.blog.repository.UserRepository;
 import dev.blog.service.interfaces.AuthorizationService;
 import dev.blog.service.interfaces.UserService;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -61,8 +60,7 @@ public class UserServiceImpl extends EntityServiceImpl<User> implements UserServ
         User authenticatedUser = authorizationService.getAuthenticatedUser();
         User user = findEntityById(id);
         if (authenticatedUser.getId().equals(user.getId())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
+            throw new BadRequestException(
                     "You cannot change your own role");
         }
         UserRole role = user.getRole() == UserRole.ADMIN
@@ -94,8 +92,7 @@ public class UserServiceImpl extends EntityServiceImpl<User> implements UserServ
     public void updateAuthenticatedPassword(UserPasswordUpdateRequest request) {
         User user = authorizationService.getAuthenticatedUser();
         if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Invalid current password");
+            throw new BadRequestException("Invalid current password");
         }
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         repository.save(user);
@@ -123,8 +120,7 @@ public class UserServiceImpl extends EntityServiceImpl<User> implements UserServ
                         && !userByEmail.get().getId().equals(userId);
 
         if (emailAlreadyExists && emailBelongsToAnotherUser) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Email already registered");
+            throw new BadRequestException("Email already registered");
         }
     }
 

@@ -2,11 +2,10 @@ package dev.blog.service;
 
 import dev.blog.enums.UserRole;
 import dev.blog.entity.User;
+import dev.blog.exception.ForbiddenException;
 import dev.blog.service.interfaces.AuthenticationService;
 import dev.blog.service.interfaces.AuthorizationService;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AuthorizationServiceImpl implements AuthorizationService {
@@ -42,8 +41,7 @@ public class AuthorizationServiceImpl implements AuthorizationService {
     @Override
     public void validateAdmin() {
         if (!isAdmin()) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
+            throw new ForbiddenException(
                     "Administrator privileges required");
         }
     }
@@ -66,8 +64,7 @@ public class AuthorizationServiceImpl implements AuthorizationService {
     }
 
     private static void notAllowed() {
-        throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
+        throw new ForbiddenException(
                 "You are not allowed to modify this resource");
     }
 

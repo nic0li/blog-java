@@ -2,13 +2,12 @@ package dev.blog.service;
 
 import dev.blog.dto.category.*;
 import dev.blog.entity.Category;
+import dev.blog.exception.BadRequestException;
 import dev.blog.mapper.CategoryMapper;
 import dev.blog.repository.CategoryRepository;
 import dev.blog.service.interfaces.AuthorizationService;
 import dev.blog.service.interfaces.CategoryService;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -78,8 +77,7 @@ public class CategoryServiceImpl extends EntityServiceImpl<Category> implements 
                 && !categoryByName.get().getId().equals(categoryId);
 
         if (categoryAlreadyExists && isDifferent) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Category already exists");
+            throw new BadRequestException("Category already exists");
         }
     }
 

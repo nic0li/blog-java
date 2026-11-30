@@ -2,6 +2,8 @@ package dev.blog.service;
 
 import dev.blog.dto.category.*;
 import dev.blog.entity.Category;
+import dev.blog.exception.BadRequestException;
+import dev.blog.exception.NotFoundException;
 import dev.blog.factory.CategoryFactory;
 import dev.blog.repository.CategoryRepository;
 import dev.blog.service.interfaces.AuthorizationService;
@@ -10,7 +12,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -63,7 +64,7 @@ class CategoryServiceTest {
                 .thenReturn(Optional.of(category));
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(BadRequestException.class,
                 () -> service.create(request));
 
         verify(authorizationService).validateAdmin();
@@ -161,7 +162,7 @@ class CategoryServiceTest {
                 .thenReturn(Optional.of(category1));
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(BadRequestException.class,
                 () -> service.update(2L, request));
 
         verify(authorizationService).validateAdmin();
@@ -289,7 +290,7 @@ class CategoryServiceTest {
                 .thenReturn(Optional.empty());
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(NotFoundException.class,
                 () -> service.findById(1L));
 
         verify(repository).findById(1L);
@@ -319,7 +320,7 @@ class CategoryServiceTest {
                 .thenReturn(Optional.empty());
 
         // When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(NotFoundException.class,
                 () -> service.delete(1L));
 
         verify(repository).findById(1L);

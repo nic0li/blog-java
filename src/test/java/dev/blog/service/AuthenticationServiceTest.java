@@ -2,6 +2,7 @@ package dev.blog.service;
 
 import dev.blog.dto.authentication.*;
 import dev.blog.entity.User;
+import dev.blog.exception.UnauthorizedException;
 import dev.blog.factory.UserFactory;
 import dev.blog.repository.UserRepository;
 import dev.blog.security.*;
@@ -16,7 +17,6 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
 
@@ -131,7 +131,7 @@ class AuthenticationServiceTest {
     @Test
     void shouldThrowExceptionWhenUserIsNotAuthenticated() {
         // Given / When / Then
-        assertThrows(ResponseStatusException.class,
+        assertThrows(UnauthorizedException.class,
                 () -> service.getAuthenticatedUser());
 
         verifyNoInteractions(repository);

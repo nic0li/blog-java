@@ -2,15 +2,14 @@ package dev.blog.service;
 
 import dev.blog.dto.post.*;
 import dev.blog.entity.Post;
+import dev.blog.exception.BadRequestException;
 import dev.blog.mapper.PostMapper;
 import dev.blog.repository.PostRepository;
 import dev.blog.service.interfaces.AuthorizationService;
 import dev.blog.service.interfaces.CategoryService;
 import dev.blog.service.interfaces.PostService;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -35,8 +34,7 @@ public class PostServiceImpl extends EntityServiceImpl<Post> implements PostServ
     @Override
     public PostResponse create(PostRequest request) {
         if (!request.hasTitle() || !request.hasContent() || !request.hasCategoryId()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "All fields are required");
+            throw new BadRequestException("All fields are required");
         }
         Post post = PostMapper.createEntity(request);
         post.setCategory(categoryService.findEntityById(request.categoryId()));
@@ -44,6 +42,7 @@ public class PostServiceImpl extends EntityServiceImpl<Post> implements PostServ
         return PostMapper.toResponse(repository.save(post));
     }
 
+    @Transactional
     @Override
     public PostResponse update(Long id, PostRequest request) {
         Post post = findEntityById(id);
